@@ -7,4 +7,31 @@ describe "casa de pepe y julian" {
     assert.equals(100, cuentaCorriente.saldo())
     assert.equals(200, casa.totalGastado())
   }
+  test "cuentaCombinada"{
+    cuentaCombinada.cuentaPrimaria(cuentaGastosmantenimiento)
+    cuentaCombinada.cuentaSecundaria(cuentaCorriente)
+    cuentaGastosmantenimiento.saldo(200)
+    cuentaCorriente.saldo(50)
+    assert.equals(250, cuentaCombinada.saldoTotal())
+  }
+  test "cuentaCombinada2"{
+    casa.cuentaBancaria(cuentaCombinada)
+    cuentaCombinada.cuentaPrimaria(cuentaGastosmantenimiento)
+    cuentaCombinada.cuentaSecundaria(cuentaCorriente)
+    cuentaGastosmantenimiento.costoPorDeposito(20)
+    cuentaGastosmantenimiento.saldo(0)
+    cuentaCorriente.saldo(300)
+    cuentaCombinada.deposito(100)
+    assert.equals(380, cuentaCombinada.saldoTotal())
+    casa.gasto(280)
+    assert.equals(280, casa.totalGastado())
+    assert.equals(100, cuentaCombinada.saldoTotal())
+    assert.equals(0, cuentaGastosmantenimiento.saldo())
+    assert.equals(100, cuentaCorriente.saldo())
+    assert.throwsException({ cuentaCombinada.deposito(10) })
+    assert.equals(100, cuentaCombinada.saldoTotal())
+    assert.throwsException({ casa.gasto(1000) })
+    assert.equals(100, cuentaCombinada.saldoTotal())
+    assert.equals(0, cuentaGastosmantenimiento.saldo())
+  }
 }

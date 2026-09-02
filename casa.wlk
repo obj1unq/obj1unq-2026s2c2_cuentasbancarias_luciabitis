@@ -1,7 +1,44 @@
 object casa {
     var cuentaBancaria = cuentaCorriente
+
     var totalGastado = 0
+
+    var gastoReparaciones =  0
+
+    var gastoViveres = 0
+
+    var cosasRotas = 0
+
     
+    method calculoCompraDeViveres(porcentajeAComprar,calidad){
+      return porcentajeAComprar * calidad
+    } 
+
+    method comprarViveres(porcentajeAComprar,calidad) {
+      self.validarGastoDeViveres(self.calculoCompraDeViveres(porcentajeAComprar,calidad))
+      gastoViveres = self.calculoCompraDeViveres(porcentajeAComprar,calidad)
+    }
+
+    method validarGastoDeViveres(porcentaje){
+      if(porcentaje > 100){
+        self.error("gasto mayor al 100%")
+      }
+    }
+
+    method algoSeRompio(cantidad) {
+      cosasRotas = cosasRotas + 1
+    }
+
+    method reparacion(monto){
+      gastoReparaciones = gastoReparaciones + monto
+    }
+
+    method hacerReparaciones() {
+      self.gasto(gastoReparaciones)
+      cosasRotas = 0
+    }
+
+
     method gasto(_gasto) {
       cuentaBancaria.extraer(_gasto)
       totalGastado = totalGastado + _gasto
@@ -82,11 +119,35 @@ object cuentaGastosmantenimiento {
 
 object cuentaCombinada {
   var cuentaPrimaria = cuentaCorriente
+
   var cuentaSecundaria = cuentaGastosmantenimiento
-  var saldoTotal = 0
+
+  var extraccion = 0 
 
   method saldoTotal(){
-    return 0.max
+    return 0.max(cuentaPrimaria.saldo()) + 0.max(cuentaSecundaria.saldo())
+  }
+
+  method deposito(_deposito) {
+    cuentaPrimaria.depositar(_deposito)
+  }
+
+  method extraer(_extraccion) {
+    self.validacionDeSaldo(_extraccion) 
+    extraccion = _extraccion
+    if( _extraccion > cuentaPrimaria.saldo()){
+      extraccion = extraccion - cuentaPrimaria.saldo()
+      cuentaPrimaria.extraer(cuentaPrimaria.saldo())
+      cuentaSecundaria.extraer(extraccion)
+    } else{
+    cuentaPrimaria.extraer(_extraccion)
+    }
+  }
+
+  method validacionDeSaldo(monto) {
+    if(monto > self.saldoTotal()){
+      self.error("no hay saldo suficiente")
+    }
   }
   
   method cuentaSecundaria(_cuentaSecundaria){
