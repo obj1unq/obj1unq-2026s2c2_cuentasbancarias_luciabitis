@@ -65,6 +65,7 @@ object cuentaGastosmantenimiento {
     }
 
     method depositar(deposito) {
+      self.validarDeposito(deposito)
       self.saldo(saldo + (deposito - costoPorDeposito))
     }
 
@@ -77,4 +78,24 @@ object cuentaGastosmantenimiento {
         self.error("desposito menor a costo de operacion")
       }
     }
+}
+
+object cuentaCombinada {
+  var cuentaPrimaria = cuentaCorriente
+  var cuentaSecundaria = cuentaGastosmantenimiento
+  var saldoTotal = 0
+
+  method saldoTotal(){
+    return 0.max
+  }
+  
+  method cuentaSecundaria(_cuentaSecundaria){
+    cuentaSecundaria = _cuentaSecundaria
+  }
+
+  
+  method cuentaPrimaria(_cuentaPrimaria){
+    cuentaPrimaria = _cuentaPrimaria
+  }
+
 }
