@@ -3,45 +3,61 @@ object casa {
 
     var totalGastado = 0
 
-    var gastoReparaciones =  0
-
-    var gastoViveres = 0
-
-    var cosasRotas = 0
-
+    var reparaciones =  0
     
-    method calculoCompraDeViveres(porcentajeAComprar,calidad){
-      return porcentajeAComprar * calidad
-    } 
+    var viveres = 0
+
+    var estrategiaDeMantenimieno = minimoEIndispensable
+
+    method viveres() {
+      return viveres
+    }
+    method viveres(_viveres) {
+      viveres = _viveres
+    }
+
+    method reparaciones(_reparaciones) {
+      reparaciones = _reparaciones
+    }
+
+    method reparaciones() {
+      return reparaciones
+    }
 
     method comprarViveres(porcentajeAComprar,calidad) {
-      self.validarGastoDeViveres(self.calculoCompraDeViveres(porcentajeAComprar,calidad))
-      gastoViveres = self.calculoCompraDeViveres(porcentajeAComprar,calidad)
+      self.validarGastoDeViveres(porcentajeAComprar)
+      self.gasto(porcentajeAComprar * calidad)
+      viveres = self.viveres() + porcentajeAComprar
     }
 
     method validarGastoDeViveres(porcentaje){
-      if(porcentaje > 100){
+      if(porcentaje + viveres > 100){
         self.error("gasto mayor al 100%")
       }
     }
-
-    method algoSeRompio(cantidad) {
-      cosasRotas = cosasRotas + 1
+    method hayQueHacerReparaciones() {
+      return self.reparaciones() > 0
     }
-
-    method reparacion(monto){
-      gastoReparaciones = gastoReparaciones + monto
+    method algoSeRompio(monto){
+      reparaciones = self.reparaciones() + monto
     }
 
     method hacerReparaciones() {
-      self.gasto(gastoReparaciones)
-      cosasRotas = 0
+      self.gasto(reparaciones)
+      reparaciones = 0
+    }
+    
+    method viveresSuficientes() {
+      return viveres >= 40
     }
 
+    method casaEnOrden() {
+      return self.viveresSuficientes() && (! self.hayQueHacerReparaciones())
+    }
 
     method gasto(_gasto) {
       cuentaBancaria.extraer(_gasto)
-      totalGastado = totalGastado + _gasto
+      totalGastado = self.totalGastado() + _gasto
     }
 
     method cuentaBancaria(){
@@ -54,6 +70,15 @@ object casa {
 
     method cambioDeMes() {
       totalGastado = 0
+      self.estrategiaDeMantenimieno().mantenimientoDeCasa()
+    }
+
+    method estrategiaDeMantenimieno(_estrategiaDeMantenimieno) {
+      estrategiaDeMantenimieno = _estrategiaDeMantenimieno
+    }
+
+    method estrategiaDeMantenimieno() {
+      return estrategiaDeMantenimieno
     }
 
     method totalGastado(){
@@ -61,7 +86,44 @@ object casa {
     }
 
 }
+//Estrategias de Mantenimiento
+object minimoEIndispensable {
+  var calidad = 0 
 
+  method calidad(_calidad) {
+    calidad = _calidad
+  }
+
+  method calidad() {
+    return calidad
+  }
+  method mantenimientoDeCasa() {
+    if (! casa.viveresSuficientes()){
+      casa.comprarViveres(40,self.calidad())
+    }
+  }
+}
+
+object full {
+  const calidad = 5
+
+  method mantenimientoDeCasa(){
+   if (casa.casaEnOrden()){
+    casa.comprarViveres( casa.viveres().max(100),calidad)
+   }else {
+    casa.comprarViveres( casa.viveres().max(40),calidad)
+    self.reparacionesNecesarias()
+   }
+  }
+
+  method reparacionesNecesarias(){
+    if(casa.hayQueHacerReparaciones() && casa.cuentaBancaria().saldo() >= casa.reparaciones()){
+     casa.hacerReparaciones()
+    }
+  }
+}
+
+//cuentas bancarias
 object cuentaCorriente {
     var saldo = 0
 

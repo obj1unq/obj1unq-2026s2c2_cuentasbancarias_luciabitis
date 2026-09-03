@@ -34,4 +34,34 @@ describe "casa de pepe y julian" {
     assert.equals(100, cuentaCombinada.saldoTotal())
     assert.equals(0, cuentaGastosmantenimiento.saldo())
   }
+  test "viveres y reparaciones" {
+    casa.viveres(30)
+    casa.reparaciones(0)
+    casa.cuentaBancaria(cuentaCorriente)
+    cuentaCorriente.saldo(2000)
+    casa.algoSeRompio(1000)
+    assert.notThat(casa.viveresSuficientes())
+    assert.that(casa.hayQueHacerReparaciones())
+    assert.notThat(casa.casaEnOrden())
+    assert.throwsException({ casa.comprarViveres(80, 2) })
+    assert.equals(2000, cuentaCorriente.saldo())
+    assert.equals(0, casa.totalGastado())
+    casa.comprarViveres(20, 2)
+    assert.that(casa.viveresSuficientes())
+    assert.equals(50, casa.viveres())
+    assert.notThat(casa.casaEnOrden())
+    assert.equals(1960, cuentaCorriente.saldo())
+    assert.equals(40, casa.totalGastado())
+    casa.hacerReparaciones()
+    assert.notThat(casa.hayQueHacerReparaciones())
+    assert.that(casa.casaEnOrden())
+    assert.equals(960, cuentaCorriente.saldo())
+    assert.equals(1040, casa.totalGastado())
+  }
+  test "Estrategias de Mantenimiento" {
+    casa.viveres(30)
+    casa.cuentaBancaria(cuentaCombinada)
+    cuentaCombinada.cuentaPrimaria(cuentaGastosmantenimiento)
+    cuentaGastosmantenimiento
+  }
 }
