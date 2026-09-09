@@ -1,20 +1,22 @@
 import casa.*
 
 describe "casa de pepe y julian" {
-  test "test cuenta corriente"{
+  test "test cuenta corriente" {
     cuentaCorriente.saldo(300)
     casa.gasto(200)
     assert.equals(100, cuentaCorriente.saldo())
     assert.equals(200, casa.totalGastado())
   }
-  test "cuentaCombinada"{
+  
+  test "cuentaCombinada" {
     cuentaCombinada.cuentaPrimaria(cuentaGastosmantenimiento)
     cuentaCombinada.cuentaSecundaria(cuentaCorriente)
     cuentaGastosmantenimiento.saldo(200)
     cuentaCorriente.saldo(50)
-    assert.equals(250, cuentaCombinada.saldoTotal())
+    assert.equals(250, cuentaCombinada.saldo())
   }
-  test "cuentaCombinada2"{
+  
+  test "cuentaCombinada2" {
     casa.cuentaBancaria(cuentaCombinada)
     cuentaCombinada.cuentaPrimaria(cuentaGastosmantenimiento)
     cuentaCombinada.cuentaSecundaria(cuentaCorriente)
@@ -22,18 +24,19 @@ describe "casa de pepe y julian" {
     cuentaGastosmantenimiento.saldo(0)
     cuentaCorriente.saldo(300)
     cuentaCombinada.deposito(100)
-    assert.equals(380, cuentaCombinada.saldoTotal())
+    assert.equals(380, cuentaCombinada.saldo())
     casa.gasto(280)
     assert.equals(280, casa.totalGastado())
-    assert.equals(100, cuentaCombinada.saldoTotal())
+    assert.equals(100, cuentaCombinada.saldo())
     assert.equals(0, cuentaGastosmantenimiento.saldo())
     assert.equals(100, cuentaCorriente.saldo())
     assert.throwsException({ cuentaCombinada.deposito(10) })
-    assert.equals(100, cuentaCombinada.saldoTotal())
+    assert.equals(100, cuentaCombinada.saldo())
     assert.throwsException({ casa.gasto(1000) })
-    assert.equals(100, cuentaCombinada.saldoTotal())
+    assert.equals(100, cuentaCombinada.saldo())
     assert.equals(0, cuentaGastosmantenimiento.saldo())
   }
+  
   test "viveres y reparaciones" {
     casa.viveres(30)
     casa.reparaciones(0)
@@ -58,10 +61,48 @@ describe "casa de pepe y julian" {
     assert.equals(960, cuentaCorriente.saldo())
     assert.equals(1040, casa.totalGastado())
   }
-  test "Estrategias de Mantenimiento" {
+  
+  test "Estrategias de Mantenimiento en : Minimo indispensable" {
     casa.viveres(30)
     casa.cuentaBancaria(cuentaCombinada)
     cuentaCombinada.cuentaPrimaria(cuentaGastosmantenimiento)
-    cuentaGastosmantenimiento
+    cuentaGastosmantenimiento.costoPorDeposito(20)
+    cuentaGastosmantenimiento.saldo(0)
+    cuentaCombinada.cuentaSecundaria(cuentaCorriente)
+    cuentaCorriente.saldo(0)
+    casa.reparaciones(100)
+    casa.estrategiaDeMantenimiento(minimoEIndispensable)
+    minimoEIndispensable.calidad(3)
+    assert.throwsException({ casa.cambioDeMes() })
+    cuentaCombinada.deposito(100)
+    casa.cambioDeMes()
+    assert.equals(40, casa.viveres())
+    assert.equals(100, casa.reparaciones())
+    assert.equals(30, casa.totalGastado())
+    assert.equals(50, cuentaCombinada.saldo())
+  }
+  
+  test "Estrategias de Mantenimiento en :Estrategia Full" {
+    casa.viveres(30)
+    casa.reparaciones(100)
+    casa.cuentaBancaria(cuentaCorriente)
+    cuentaCorriente.saldo(0)
+    casa.estrategiaDeMantenimiento(full)
+    casa.cambioDeMes()
+    assert.equals(40, casa.viveres())
+    assert.equals(-50, cuentaCorriente.saldo())
+    assert.equals(100, casa.reparaciones())
+    cuentaCorriente.depositar(450)
+    assert.equals(400, cuentaCorriente.saldo())
+    casa.cambioDeMes()
+    assert.equals(40, casa.viveres())
+    assert.equals(300, cuentaCorriente.saldo())
+    assert.equals(0, casa.reparaciones())
+    casa.cambioDeMes()
+    assert.equals(100, casa.viveres())
+    assert.equals(0, cuentaCorriente.saldo())
+    casa.cambioDeMes()
+    assert.equals(100, casa.viveres())
+    assert.equals(0, cuentaCorriente.saldo())
   }
 }

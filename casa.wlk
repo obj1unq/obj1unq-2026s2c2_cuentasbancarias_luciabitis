@@ -7,7 +7,7 @@ object casa {
     
     var viveres = 0
 
-    var estrategiaDeMantenimieno = minimoEIndispensable
+    var estrategiaDeMantenimiento = minimoEIndispensable
 
     method viveres() {
       return viveres
@@ -70,15 +70,15 @@ object casa {
 
     method cambioDeMes() {
       totalGastado = 0
-      self.estrategiaDeMantenimieno().mantenimientoDeCasa()
+      self.estrategiaDeMantenimiento().mantenimientoDeCasa()
     }
 
-    method estrategiaDeMantenimieno(_estrategiaDeMantenimieno) {
-      estrategiaDeMantenimieno = _estrategiaDeMantenimieno
+    method estrategiaDeMantenimiento(_estrategiaDeMantenimiento) {
+      estrategiaDeMantenimiento = _estrategiaDeMantenimiento
     }
 
-    method estrategiaDeMantenimieno() {
-      return estrategiaDeMantenimieno
+    method estrategiaDeMantenimiento() {
+      return estrategiaDeMantenimiento
     }
 
     method totalGastado(){
@@ -99,7 +99,7 @@ object minimoEIndispensable {
   }
   method mantenimientoDeCasa() {
     if (! casa.viveresSuficientes()){
-      casa.comprarViveres(40,self.calidad())
+      casa.comprarViveres(40 - casa.viveres(), self.calidad())
     }
   }
 }
@@ -109,9 +109,9 @@ object full {
 
   method mantenimientoDeCasa(){
    if (casa.casaEnOrden()){
-    casa.comprarViveres( casa.viveres().max(100),calidad)
+    casa.comprarViveres(100 - casa.viveres(), calidad)
    }else {
-    casa.comprarViveres( casa.viveres().max(40),calidad)
+    casa.comprarViveres( 40 - casa.viveres(), calidad)
     self.reparacionesNecesarias()
    }
   }
@@ -186,7 +186,7 @@ object cuentaCombinada {
 
   var extraccion = 0 
 
-  method saldoTotal(){
+  method saldo(){
     return 0.max(cuentaPrimaria.saldo()) + 0.max(cuentaSecundaria.saldo())
   }
 
@@ -207,7 +207,7 @@ object cuentaCombinada {
   }
 
   method validacionDeSaldo(monto) {
-    if(monto > self.saldoTotal()){
+    if(monto > self.saldo()){
       self.error("no hay saldo suficiente")
     }
   }
