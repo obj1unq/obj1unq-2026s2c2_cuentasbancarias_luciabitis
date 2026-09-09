@@ -210,14 +210,19 @@ La estrategia de mantenimiento es full.
 
 
 
-### Reflexionar sobre los conceptos
-
 * Elegir un polimorfirmos e indicar:
- 
+ Cuentas Bancarias
    1. Qué nombre le pondrías al _tipo_ de los objetos polimórficos.
+   Cuentas Bancarias
    2. Qué mensajes componen ese tipo.
+    saldo()
+    depositar(deposito)
+    extraer(extraccion)
    3. Quiénes usan los mensajes polimórficos.
+   CuentaCorriente y cuentaGastosmantenimiento
     
 * Dibujar un diagrama estático en que se vea la relación entre los objetos y los tipos polimórficos
 
 * Mencionar un mensaje que sea una orden y otro que sea una consulta
+un mensaje que es una orden: cambioDeMes()
+mensaje que es una consulta: casaEnOrden()
